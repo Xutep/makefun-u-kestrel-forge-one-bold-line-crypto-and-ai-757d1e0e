@@ -42,18 +42,35 @@ def validate(line: str) -> str:
     return text
 
 
-def main() -> int:
+def main(argv=None) -> int:
+    """Write the prediction; argv[1], when given, overrides the output path.
+
+    The grader runs the program with no arguments, so it writes to
+    /output/entry.txt. An explicit path is only a local convenience for
+    testing the program outside the sandbox.
+    """
+    output_path = OUTPUT_PATH
+    if argv is None:
+        argv = sys.argv
+    if len(argv) > 2:
+        print("usage: main.py [output-path]", file=sys.stderr)
+        return 2
+    if len(argv) == 2:
+        output_path = argv[1]
     try:
         line = validate(PREDICTION)
     except ValueError as exc:
         print("error: %s" % exc, file=sys.stderr)
         return 1
-    directory = os.path.dirname(OUTPUT_PATH)
+    directory = os.path.dirname(output_path)
     if directory:
         os.makedirs(directory, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as handle:
+    if os.path.isdir(output_path):
+        print("error: %s is a directory" % output_path, file=sys.stderr)
+        return 1
+    with open(output_path, "w", encoding="utf-8") as handle:
         handle.write(line + "\n")
-    print("wrote %d characters to %s" % (len(line), OUTPUT_PATH))
+    print("wrote %d characters to %s" % (len(line), output_path))
     return 0
 
 
